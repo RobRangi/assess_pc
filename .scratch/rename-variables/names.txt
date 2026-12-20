@@ -1,0 +1,475 @@
+# kind|old name[@line when the word has several uses]|new name|meaning
+# kinds: mvar macro variable, col column, array, data work dataset, fmt format, macro, parm macro parameter, func function
+parm|vars|parameter_names|Space-separated parameter names to check
+mvar|var_name|parameter_name|The parameter being checked
+macro|check_numeric_macro|check_numeric_parameters|Counts parameters that are missing, blank or not numeric
+macro|assert_numeric_macro|assert_numeric_parameters|Stops the run if a parameter is not numeric
+macro|check_yn|check_yes_no_parameter|Checks that a switch holds Y or N
+mvar|aga_default|default_aga_effective_date|Latest 1 April, used when the control table gives no AGA date
+mvar|strict_default|default_strict_options|Y outside PROD, N in PROD
+mvar|start_period|report_period_start|First day of the reporting period
+mvar|end_period|report_period_end|Last day of the reporting period
+mvar|ob_active|old_boarder_rule_active|1 until the old boarder rule ends on 02MAR2027
+mvar|ot_active|old_threshold_active|Always 1, because the old threshold comparison is permanent
+mvar|view_date|mart_extract_date|Date the tenancy mart data was extracted
+mvar|next_n_days|milestone_window_end|Last expected end date that excludes a case with a milestone
+macro|get_var_attrs|get_column_attributes|Looks up a column's position and format
+parm|vnum_out|position_out|Macro variable that receives the column position
+parm|fmt_out|format_out|Macro variable that receives the column format
+mvar|vnum|column_position|Position of the column, 0 if it is absent
+mvar|fmt|column_format|Format of the column
+mvar|fmt_name|format_name|Format name without its width
+mvar|fmt_category|format_category|SAS category of the format, such as DATETIME
+macro|date_expr|sas_date_expression|Returns code that gives a SAS date from a date or datetime
+macro|var_exists|column_exists|Returns 1 if a column exists
+mvar|nobs|row_count|Number of rows in the dataset
+parm|fmt_data|format_data|Dataset the format was built from
+mvar|n_codes|household_types_found|Number of household types that have a rate
+macro|assert_old_below_new|assert_old_threshold_below_new|Stops the run unless old thresholds are below new ones
+data|tax_rates_now|current_tax_bands|Code G tax bands in force
+func|tax_m_week|net_weekly_pay|Net weekly pay for a gross weekly amount
+col|gross|untaxed_amount|Gross pay still to be taxed, inside the tax function
+col|net|net_amount|Net pay built up band by band, inside the tax function
+mvar|tax_rate_s|secondary_tax_rate|Tax code S rate, as a decimal
+mvar|min_wage_20_net|min_wage_net_pay_20_hours|Net weekly pay for 20 hours at the minimum wage
+mvar|min_wage_30_net|min_wage_net_pay_30_hours|Net weekly pay for 30 hours at the minimum wage
+data|fsrtt|ftc_rate_history|FTC rates effective by the period end
+col|pre_aga_found|rate_before_aga_found|1 when a rate dated before the active AGA date exists
+col|pre_aga_first_0_15|first_child_rate_before_aga|First child FTC rate before the active AGA date
+col|pre_aga_second_0_12|other_child_rate_before_aga|FTC rate for other children before the active AGA date
+mvar|ftc_first_0_15|ftc_first_child_rate|Weekly FTC rate for the first child
+mvar|ftc_second_0_12|ftc_other_child_rate|Weekly FTC rate for each other child
+mvar|ftc_first_0_15_pre|ftc_first_child_rate_before_aga|First child FTC rate before the active AGA date
+mvar|ftc_second_0_12_pre|ftc_other_child_rate_before_aga|FTC rate for other children before the active AGA date
+data|srtet_exmp|benefit_rate_history|Benefit rates effective by the period end
+data|srtet_full_rate|latest_benefit_rates|Latest rate for each benefit rate code
+data|current_js_rate_fmt|js_rate_format_data|Data for the current Jobseeker rate format
+data|pre_aga_js_fmt|js_rate_before_aga_format_data|Data for the earlier Jobseeker rate format
+col|srtecde|benefit_rate_code|Code that identifies a benefit rate
+col|reffecdt|rate_effective_date|Date the benefit rate took effect
+col|ratepw|weekly_rate|Benefit rate per week
+col|ratedec2|rate_description|Description of the benefit rate, such as MARRIED
+col|abrate|threshold_amount|Income threshold held on rate codes 046 and 051
+col|pre_aga_ratepw|weekly_rate_before_aga|Weekly rate before the active AGA date
+col|pre_aga_abrate|threshold_amount_before_aga|Threshold amount before the active AGA date
+mvar|sole_tenant|sole_tenant_new_threshold|New threshold for sole tenants
+mvar|sole_tenant_old|sole_tenant_old_threshold|Old threshold for sole tenants
+mvar|other_tenant|other_tenant_new_threshold|New threshold for other tenants
+mvar|other_tenant_old|other_tenant_old_threshold|Old threshold for other tenants
+fmt|household_type_to_js_rate|household_type_js_rate|Current Jobseeker rate for a household type
+fmt|hh_type_to_js_rate_pre|hh_type_js_rate_before_aga|Jobseeker rate for a household type before the active AGA date
+data|tenancy_case|tenancy_cases|Tenancy cases due for review
+fmt|tenancy_case@1119|tenancy_case_id|Finds a tenancy case due for review
+data|waitlist_case|waitlist_cases|Waitlist cases due for review
+fmt|waitlist_case@1142|waitlist_case_id|Finds a waitlist case due for review
+data|tenancy_caseparticipant|tenancy_participants|People on the tenancy cases
+data|waitlist_caseparticipant|waitlist_participants|People on the waitlist cases
+col|pnswn|partner_swn|SWN of the person's partner
+col|serv|service_code|Benefit service code
+col|srvst|benefit_status_code|Status of the benefit
+data|all_caseparts_with_aprole|participants_all_roles|Everyone on a reviewed case, including children and additional occupants
+data|all_caseparticipant|assessed_participants|People whose income is assessed
+fmt|all_case|reviewed_case_id|Finds a case under review
+fmt|all_caseparticipant@1204|assessed_participant_id|Finds a person whose income is assessed
+fmt|all_swn|assessed_swn|Finds the SWN of a person whose income is assessed
+data|additional_householdunit|additional_occupant_units|Household units made up of additional occupants
+data|caseparticipant_child|case_children|Children on the reviewed cases
+data|type_custody|child_custody|Children in shared or full custody
+col|type_of_custody|custody_type|Shared or full custody
+col|wkly_days_in_care|weekly_days_in_care|Average days a week the child is in care
+data|mixed_custody|child_custody_scenario|Children with the household's custody scenario
+col|mixed_custody@1288|has_mixed_custody|Y when a household has both shared and full custody
+col|diff_days|has_different_days_in_care|Y when days in care differ between children
+col|ftc_scenario|ftc_custody_scenario|1 to 4, the custody pattern that decides how FTC is worked out
+col|custody_variation_cnt|custody_variation_count|Children whose custody type differs from the first child's
+col|day_variation_cnt|day_variation_count|Children whose days in care differ from the first child's
+col|first_custody|first_child_custody_type|Custody type of the first child
+col|first_days|first_child_weekly_days|Weekly days in care of the first child
+col|custody_flag|custody_differs|1 when this child's custody type differs from the first child's
+col|diff_day_flag|days_in_care_differ|1 when this child's days in care differ from the first child's
+data|ftc_calculation|child_ftc_rates|FTC rate for each child
+array|child_rate|child_full_rates|Full child rates, current and before the AGA
+array|child_wkly_rate|child_adjusted_rates|Custody-adjusted child rates, current and before the AGA
+col|ftc_child_rate|child_ftc_full_rate|Full weekly FTC rate for the child
+col|ftc_child_rate_pre|child_ftc_full_rate_before_aga|Full weekly FTC rate for the child before the active AGA date
+col|ftc_child_wkly_rate|child_ftc_adjusted_rate|Weekly FTC rate for the child after allowing for custody
+col|ftc_child_wkly_rate_pre|child_ftc_adj_rate_before_aga|Custody-adjusted rate for the child before the active AGA date
+data|household_ftc|household_ftc_totals|FTC rates added up for each household
+col|full_rate|household_ftc_full_rate|Total full FTC rate for the household
+col|calculated_rate|household_ftc_adjusted_rate|Total custody-adjusted FTC rate for the household
+col|full_rate_pre|household_ftc_full_before_aga|Total full FTC rate before the active AGA date
+col|calculated_rate_pre|household_ftc_adj_before_aga|Total custody-adjusted FTC rate before the active AGA date
+data|ftc_rates|household_ftc_entitlement|FTC entitlement for each case
+col|ftc_rate|ftc_entitlement|Weekly FTC entitlement, capped at the first child rate
+col|ftc_rate_pre|ftc_entitlement_before_aga|Weekly FTC entitlement before the active AGA date
+array|full|full_rates|Household full rates, current and before the AGA
+array|calculated|adjusted_rates|Household adjusted rates, current and before the AGA
+array|household_rate|entitlements|FTC entitlements, current and before the AGA
+array|first_child_cap|entitlement_caps|First child rates used as the cap
+data|caseparticipant_incare|children_in_care|Children in care at least 3 days a week
+data|single_vs_other_threshold|children_in_tenant_household|Children who are not in an additional occupant's unit
+fmt|eligible_children|case_with_eligible_children|Finds a case with children in the tenant's household
+fmt|daysincare_case|case_with_child_in_care|Finds a case with a child in care at least 3 days a week
+data|case_ten_wait|tenancy_and_waitlist_cases|All cases due for review
+col|total_day_incare|has_child_in_care|Y when the case has a child in care at least 3 days a week
+data|case_info|case_details|Case details and FTC entitlement
+data|caseptner_sig|partnered_participants|Participants who have a partner
+data|both_ptners_sign|partner_not_primary|Participants whose partner is not the primary client
+data|partner_of_primary|partner_is_primary|Participants whose partner is the primary client
+fmt|pn_swn|signing_partner_swn|Finds a signing partner of the primary client
+data|signatory|joint_signatories|People where both partners signed
+fmt|primary_swn@1520|joint_signatory_primary_swn|Finds a primary client whose partner also signed
+data|sign_flag|partner_signature_flags|Partnered participants, marked when both partners signed
+col|partners_sign|both_partners_signed|Y when both partners signed
+data|sben|swiftt_benefits|SWIFTT benefits for assessed people
+data|keep_nonstandard|nonstandard_rate_benefits|Benefits paid at a non-standard rate
+col|nonstandard|is_nonstandard_rate|Y when the benefit is paid at a non-standard rate
+col|nsrt|nonstandard_rate|Non-standard benefit rate
+col|rsncd|benefit_reason_code|Reason code for the benefit status
+col|srtet|payable_rate_code|Benefit rate code on the person's benefit
+fmt|nonst_swn|nonstandard_rate_swn|Finds a person paid at a non-standard rate
+data|active_sben|active_benefits|Benefits with status 3, 4 or 5
+data|clint|client_details|SWIFTT client details
+data|incm|swiftt_income_declarations|SWIFTT income declarations
+fmt|slp_swn|slp_exemption_swn|Finds a person whose SLP benefit qualifies for an exemption
+data|keep_incm_cce|child_care_cost_income|Declarations that include child care costs
+data|active_keep_incm_slp|active_slp_exemptions|People with a current SLP exemption
+data|active_keep_incm_cce|active_child_care_exemptions|People with child care costs on an active benefit
+col|childcarecost|child_care_exemption|Text shown when child care costs apply
+col|slp_exemptions|slp_exemption_text|Text shown when an SLP exemption applies
+col|effdt|effective_from_date|Date the SWIFTT record takes effect
+data|sben_obf|benefits_with_obligations|Active benefits that can carry work obligations
+fmt|useswn|obligation_benefit_swn|Finds a person on a benefit that can carry obligations
+data|wami|sanction_history|Work obligation sanctions
+data|wamidta|latest_sanction|Latest sanction for each person
+col|inpdt|input_date|Date the SWIFTT record was entered
+col|inptime|input_time|Time the SWIFTT record was entered
+col|sanctcd|sanction_code|Type of sanction
+col|recompdt|recompliance_date|Date the person complied again
+col|sanctdt|sanction_date|Date of the sanction
+col|sanctpct|sanction_percent|Sanction as a percentage
+col|sanctamt|sanction_amount|Sanction as an amount
+data|swiftt_wt_graduated_sanctions|active_graduated_sanctions|People with a graduated sanction in force
+col|obligation_fail|sanction_exception|Text shown when a sanction applies
+fmt|actswn|benefit_swn|Finds a person on a benefit other than service 839
+data|wasp_warrant|warrant_records|Warrant to arrest records
+fmt|wtaoid|warrant_record_id|Finds a warrant record by its identifier
+data|wasp_warrant_status|warrant_statuses|Status history of the warrants
+data|wasp_warrant_status_det|warrant_status_details|Warrant status history with warrant details
+data|wasp_warrant_case_status|latest_warrant_status|Latest status of each warrant
+data|warrant_to_arrest_current|active_warrants|People with a current warrant to arrest
+col|warrants|warrant_exception|Text shown when a warrant applies
+macro|exceptions_input|add_case_to_exceptions|Adds the case to one type of exception
+parm|input@1796|exception_data|Exceptions of one type, by person
+parm|output@1796|result_data|The same exceptions with the case added
+data|active_cce|child_care_exception_cases|Child care exceptions, with the case
+data|active_slp|slp_exception_cases|SLP exceptions, with the case
+data|active_wta|warrant_exception_cases|Warrant exceptions, with the case
+data|active_sanc|sanction_exception_cases|Sanction exceptions, with the case
+data|case_exceptions|possible_exceptions_by_case|Possible exceptions sorted by case
+data|exceptions_type|case_exception_types|Exception types that apply to each case
+data|sbens|active_benefits_with_client|Active benefits with client details
+data|incm_all|current_income_declarations|Current SWIFTT income declarations
+data|incms|swiftt_income_items|Separate income items on a declaration
+macro|income_all|derive_weekly_income|Converts SWIFTT income items to weekly amounts
+parm|datain1|benefit_data|Benefits to find income for
+parm|dataout|output_suffix|Ending of the output dataset name
+parm|income_cds|income_codes|Income codes to include
+data|nzincm|benefit_declarations|Income declarations matched to benefits
+data|nzincms|benefit_income_items|Income items matched to benefits
+col|incno|income_record_number|Links income items to their declaration
+col|incst|income_status_code|Status of the income declaration
+col|inccd|income_code|Type of income
+col|amnt|income_amount|Income amount for the stated frequency
+col|freq|income_frequency_code|How often the income is received
+col|weekinc|weekly_income|Income converted to a weekly amount
+col|date@1924|income_as_at_date|Period end date stored on each item
+col|latest_flag|latest_declaration_found|y once the latest declaration has been found
+col|output_flag|is_latest_declaration|y while reading the latest declaration
+data|income_excep|income_exceptions|Weekly income used for the exception test (name built by the macro)
+data|incmo|total_income_by_benefit|Weekly income added up for each person and benefit
+col|income@2002|total_weekly_income|Total weekly income for the person and benefit
+mvar|thrshld_nocost_amt|income_limit_no_exemption|Income limit when no exemption applies
+mvar|thrshld_cost_amt|income_limit_with_exemption|Income limit when a child care or SLP exemption applies
+data|income_entitlement|exception_income_test|Possible exceptions compared with the income limit
+col|entitlement|income_limit_result|Whether income is "under" or "over" the limit
+fmt|full_rate_swn|under_limit_swn|Finds a person whose income is under the limit
+data|exceptions|cases_over_income_limit|Cases over the income limit, with exception types
+data|rate_swn|full_benefit_rates|Full benefit rate for people under the income limit
+fmt|marriedsrte|married_rate_code|Finds a married benefit rate code
+fmt|halfsrte|half_married_rate_code|Finds a half-married benefit rate code
+data|rate_srtet_sign|payable_benefit_rates|Full rates, halved when both partners signed
+fmt|ratepw_swn|full_rate_client_swn|Finds a person whose full benefit rate is used
+data|ccs_cohort|ccs_records|CCS records for assessed people
+col|swn2|second_swn|Second SWN on the CCS record
+col|temp|swap_swn|Holds an SWN while the two are swapped
+col|order@2159|read_order|Order in which the CCS record was read
+data|ccs_inclu|current_ccs_records|Current CCS records
+data|inclusions_ccs|latest_ccs_income|Latest CCS income for each person
+col|ccs_income_all|ccs_gross_income|Total CCS income before tax
+col|ccs_income|ccs_net_income|CCS income after tax
+fmt|findswn|active_benefit_swn|Finds a person with an active benefit
+data|srte|benefit_payment_rates|SWIFTT benefit rate records in force
+data|srte_all_exc|benefit_rate_changes|Benefit rate changes this period
+data|psrteo|benefit_payments|Net benefit and supplement payments
+array|svcd|supplement_codes|The nine supplement codes
+array|amnt@2240|supplement_amounts|The nine supplement amounts
+col|ftcpaid|swiftt_ftc_paid|FTC paid through SWIFTT
+col|suppaid|supplements_paid|Total supplements other than FTC
+col|paidn|benefit_net_paid|Net benefit paid, or the full rate for people under the income limit
+data|signatory_rate_under|assessed_benefit_payments|Benefit payments after applying full rates
+data|benefit_sum_now|benefit_totals|Benefit and FTC totals for each person
+data|all@2307|taxed_income_items|Weekly income items after tax
+col|weekinc_tax|net_weekly_income|Weekly income after tax, or the asset value for code 12
+col|tax_rate_s@2310|income_tax_rate|Secondary tax rate, as a column
+data|ben_incm|swiftt_income_by_type|SWIFTT income for each person, split by type
+col|incomeg_now_ern|swiftt_earnings|Earnings
+col|incomeg_now_sup|swiftt_superannuation|Superannuation
+col|incomeg_now_oth|swiftt_other_income|Other income, set to zero for non-standard rate clients
+col|incomeg_now_acc|swiftt_acc|ACC payments
+col|incomeg_now_ope|swiftt_overseas_pension|Overseas pension
+col|incomeg_now_csreg|swiftt_child_support_regular|Regular child support
+col|incomeg_now_cspriv|swiftt_child_support_private|Private child support
+col|incomeg_now_cspart|swiftt_child_support_partner|Partner's child support
+col|incomeg_now_renpor|swiftt_rental_income|Rental property income
+col|incomeg_now_all|swiftt_income_without_rental|Total of the types above, without rental income
+col|new_incomeg_now_all|swiftt_income_with_rental|The same total plus rental income
+data|income_sum_now_int|swiftt_interest_totals|Interest for each person
+col|incomeg_now_int|swiftt_interest|Interest, not included in either total above
+data|income_sum_now_div|swiftt_dividend_totals|Dividends for each person
+col|incomeg_now_div|swiftt_dividends|Dividends, not included in either total above
+data|income_sum_now_asset|swiftt_asset_totals|Cash assets for each person
+col|incomeg_now_asset|swiftt_cash_assets|Value of cash assets, not income
+col|has_all|has_counted_income|1 when the person has income of a counted type
+col|has_int|has_interest|1 when the person has interest
+col|has_div|has_dividends|1 when the person has dividends
+col|has_asset|has_cash_assets|1 when the person has cash assets
+data|tenti_b_r|tenti_board_rent_history|TENTI board and rent records
+data|tenant_costs|latest_tenti_board_rent|Latest TENTI board and rent records
+data|sum_b_r_amount|tenti_board_rent_totals|TENTI board and rent for each person
+col|b_r_income|swiftt_board_rent|TENTI board and rent, full amount
+col|b_r_income_62|swiftt_board_rent_62_percent|62% of TENTI board and rent
+data|non_accommodation|non_accommodation_payments|TENTI non-accommodation payments
+data|sum_nap|nap_totals|Non-accommodation payments for each person
+fmt|stpc|current_student_swn|Finds a person with a current study period
+data|sals_current_apps|sals_current_applications|Applications for a current study period
+fmt|curr_sal|sals_current_applicant_swn|Finds a person with a current application
+data|sals_income_curr|sals_latest_income|Latest SALS income for each change date
+data|sals_income_excl|sals_income_changed_in_period|SALS income that changed this period
+data|sals_income_curr_final|sals_current_income|Current SALS income for each person
+col|i_start_date|income_start_date|Start date of the SALS income
+col|i_end_date|income_end_date|End date of the SALS income
+col|i_start_dt|income_start_datetime|Start of the SALS income, as a datetime
+col|i_end_dt|income_end_datetime|End of the SALS income, as a datetime
+col|last_income|previous_income|Income on the previous record
+col|change|income_changed|Y when income differs from the previous record
+col|assessment_dt|assessment_datetime|Assessment date and time
+col|aspr_start_dt|assessment_start_datetime|Start of the assessment period, as a datetime
+col|aspr_end_dt|assessment_end_datetime|End of the assessment period, as a datetime
+col|aspr_start_date|assessment_period_start_date|Start of the assessment period
+col|aspr_end_date|assessment_period_end_date|End of the assessment period
+data|sals_current_assessment_appr|sals_approved_assessments|Approved student allowance assessments
+mvar|sals_rate_var|allowance_rate_column|Name of the column that holds the allowance rate
+data|sals_current_assess_changes|sals_latest_assessment|Latest approved assessment, with its change date
+data|sals_sa_change_events|student_allowance_changes|Each start or rate change of an allowance
+col|old_end_date|previous_end_date|End date of the previous assessment
+col|old_rate|previous_rate|Allowance rate of the previous assessment
+data|sals_current_sa_appr|current_student_allowances|Current student allowances
+data|sals_current_sa_excl|changed_student_allowances|Current allowances that changed this period
+col|stable_sa|allowance_is_stable|Y when the allowance did not change this period
+data|sals_final_output|sals_income_and_allowance|SALS income and allowance for each person
+col|sals_current_app|has_current_sals_application|Y when the person has a current application
+col|sals_allowance|sals_student_allowance|Net student allowance
+data|ccs_exclu|ccs_changes|CCS records that changed this period
+data|incm_now_exc|income_declaration_changes|Income declarations that changed this period
+data|ssup|residential_support_supplements|Residential Support Service supplements, code 830
+data|prntsupo|residential_support_clients|Benefit clients with Residential Support Service
+data|exclusions_swn|excluded_people|People who cause their case to be excluded
+fmt|excluded_swns|excluded_swn|Finds an excluded person
+fmt|swn_exc_caseid|case_excluded_by_person|Finds a case excluded because of a person
+data|cirp_supp_details|cirp_payments|CIRP payments
+col|cirp|cirp_weekly_payment|Weekly CIRP payment
+col|chgdt|cirp_change_date|Date the CIRP payment changed
+macro|extract_cms_evidences|extract_cms_evidence|Reads the five types of CMS income evidence
+mvar|table1|evidence_table1|CMS asset table (2 to 5 follow the same pattern)
+mvar|short_name_table1|evidence_name1|Short name used to build dataset names (2 to 5 follow the same pattern)
+mvar|income_variable1|amount_column1|Income amount column (2 to 5 follow the same pattern)
+mvar|income_variable1_1|asset_value_column|Asset value column
+mvar|freq_variable1|frequency_column1|Frequency column (2 and 3 follow the same pattern)
+mvar|loop_counter|evidence_number|Evidence type being read, 1 to 5
+mvar|tbl|evidence_table|Table being read
+mvar|short|evidence_name|Short name of the evidence being read
+mvar|inc_var|amount_column|Amount column being read
+mvar|freq_var|frequency_column|Frequency column being read
+col|change_flag|amount_changed|1 when the amount differs from the previous record
+fmt|caseparticipantroleid_one|changed_evidence_participant|Finds a person with new evidence this period
+fmt|successionid_one|changed_evidence_succession|Finds an evidence record that is new this period
+fmt|caseparticipantroleid_three|changed_amount_participant|Finds a person whose evidence amount changed
+data|exclusions_cp|excluded_participants|People whose CMS evidence changed this period
+fmt|excluded_caseparticipants|excluded_participant_id|Finds a person whose CMS evidence changed
+fmt|cp_exc_caseid|case_excluded_by_participant|Finds a case excluded because of CMS evidence
+col|weeklyincome_summed|cms_asset_weekly_income|Weekly income from assets in CMS
+col|assetsvalue_summed|cms_asset_value|Value of assets in CMS
+col|otherincome_summed|cms_other_income|Weekly other income in CMS
+col|wagesorsalary_summed|cms_wages_salary|Weekly wages and salary in CMS
+data|income_d15_other_income_min|cms_other_income_remaining|CMS other income that is neither student nor CIRP income
+data|income_d15_oth_inc_sals|cms_other_income_student|CMS other income identified as student income
+col|regex|student_income_pattern|Compiled search pattern for student income
+col|flag_sal|student_income_match|Above 0 when the details mention student income
+col|flag_cirp|is_cirp_income|1 when the details mention CIRP
+data|det16_cohort|cms_board_evidence|CMS board payments for the cases under review
+data|exclusions_boarders|board_changes|Board evidence that changed this period
+fmt|excluded_boarders|case_with_board_change|Finds a case whose board changed this period
+data|boarders_all|current_board_evidence|Board evidence for cases without a change
+data|boarders|current_boarders|Current board payments
+data|boarders_income|cms_board_totals|CMS board for each case
+col|all_board_income|cms_board|CMS board, full amount
+col|count@3247|boarder_number|Position of the boarder, largest payment first
+col|sum_except_first_two|cms_board_without_top_two|CMS board without the two largest payments
+col|sum_board_income_62|cms_board_62_without_top_two|62% of CMS board without the two largest payments
+data|rental_prty|rental_evidence|CMS rental property evidence
+data|evidencedescriptor_te|rental_evidence_descriptors|Links rental evidence to cases
+data|caseparticipantrole_te|rental_primary_participants|Primary participants on cases with rental evidence
+data|concernrole_te|rental_participant_swns|SWNs of those participants
+data|rent_income_cms|latest_cms_rent|Latest CMS rent record for each participant
+mvar|rent_amt_invalid_cnt|invalid_rent_amount_count|CMS rent amounts that are not numbers
+col|rent_amt_invalid_cnt@3416|invalid_rent_amount_count|The same count, as a column
+data|merge_b_r|cms_board_rent_totals|CMS board and rent for each case
+col|amountpaid_|cms_rent_text|CMS rent amount, held as text
+col|all_rent_income|cms_rent|CMS rent as a number
+col|sum_board_rent|cms_board_rent|CMS board and rent, full amount
+col|sum_board_rent_62|cms_board_rent_62_percent|62% of CMS board and rent
+data|exclusions_milestone|milestone_exclusions|Cases excluded because of a milestone
+data|casedecisions_all|case_decisions|Case decisions for the cases under review
+data|exclusions_reg_eligibility|eligibility_exclusions|Cases with an eligibility decision this period
+data|exclusions_irr_amount|irr_amount_exclusions|Cases whose IRR amount changed this period
+data|exclusions_irr_cal_reason|irr_reason_exclusions|Cases whose IRR change reason changed this period
+fmt|excluded_irr_changereason|case_with_irr_reason_change|Finds a case whose IRR change reason changed
+data|exclusions_caseid|excluded_cases|Cases excluded by a case-level rule
+fmt|exc_caseid|excluded_case_id|Finds a case excluded by a case-level rule
+data|all_swn_income|participant_swiftt_income|SWIFTT, SALS, CIRP and TENTI income for each participant
+data|all_swn_cp_income|participant_income|All income for each participant
+data|total_swn_cp_income|case_income_totals|Income added up for each case
+data|all_income@3671|household_income|Income and details for each household
+array|summary_vars|income_totals|Totals to set to zero when missing
+col|asset_value|total_asset_value|SWIFTT and CMS asset value
+col|asset_minus_threshold|assets_above_threshold|Assets above the asset threshold
+col|annual_income_asset|swiftt_annual_asset_income|Yearly interest and dividends in SWIFTT
+col|swf_weekly_inc|swiftt_weekly_asset_income|Weekly SWIFTT income on assets above the threshold
+col|inc_per_asset|income_per_asset_dollar|Yearly income for each dollar of SWIFTT assets
+col|swf_asset_minus_threshold|swiftt_assets_above_threshold|SWIFTT assets above the asset threshold
+col|weekly_inc|actual_weekly_asset_income|Actual weekly income from assets
+col|est_asset_inc|deemed_weekly_asset_income|Weekly income assumed at 2.84% a year
+col|asset_income|assessed_asset_income|The higher of actual and deemed asset income
+col|all_income@3763|household_income_old_boarder|Household income under the old boarder rule
+col|all_income_new|household_income_new_boarder|Household income under the new boarder rule, before board and rent
+col|ftc_income|ftc_received|FTC received, from SWIFTT or CMS
+col|b_r_income_62_2|swiftt_board_rent_62_or_missing|62% of TENTI board and rent, missing when zero
+col|board_rent_final_62|assessed_board_rent_62_percent|62% of board and rent, from TENTI or else CMS
+macro|hh_irr|household_income_irr|Works out IRR from household income
+parm|income@3819|household_income|Household income
+parm|board|board_rent|62% of board and rent, blank for the old boarder rule
+parm|out@3819|result|Column that receives the answer
+mvar|board_term|board_rent_term|Extra term added to the sum for board and rent
+macro|est_irr|estimated_irr|Takes the higher IRR, rounds it down and applies the minimum
+parm|inc|income_irr|IRR based on household income
+parm|js|js_irr|IRR based on the Jobseeker rate
+data|single_vs_couple|couple_households|Household units with more than one adult
+col|householdunit_count|adults_in_household_unit|Number of adults in the household unit
+fmt|single_vs_couple_caseid|couple_case_id|Finds a case with a couple
+fmt|mftc_caseid|case_with_mftc_evidence|Finds a case with MFTC evidence
+mvar|js_rate_missing_cnt|missing_js_rate_count|Cases with no Jobseeker rate
+col|js_rate_missing_cnt@3897|missing_js_rate_count|The same count, as a column
+data|calculated_mftc_final|case_estimated_irrs|Estimated IRRs for each case, after the MFTC top-up
+array|est|estimated_irrs|The three estimated IRRs
+col|irr_calculated_new|estimated_irr_nt_nb|Estimated IRR, new threshold and new boarder rule
+col|irr_calculated_ot_nb|estimated_irr_ot_nb|Estimated IRR, old threshold and new boarder rule
+col|irr_calculated|estimated_irr_ot_ob|Estimated IRR, old threshold and old boarder rule
+col|income_threshold|new_threshold|New threshold for this household
+col|income_threshold_old|old_threshold|Old threshold for this household
+col|js_rate_pre|js_rate_before_aga|Jobseeker rate before the active AGA date
+col|js_rate_25|js_rate_25_percent|25% of the Jobseeker rate
+col|js_rate_25_pre|js_rate_25_percent_before_aga|25% of the earlier Jobseeker rate
+col|irr_ftc|ftc_portion|The part of the IRR that comes from FTC
+col|irr_ftc_pre|ftc_portion_before_aga|The FTC part, using rates before the active AGA date
+col|irr_js_rate|js_irr_old_boarder|Jobseeker minimum IRR, old boarder rule
+col|irr_js_rate_new|js_irr_new_boarder|Jobseeker minimum IRR, new boarder rule
+col|irr_js_rate_pre_aga|js_irr_before_aga|Jobseeker minimum IRR using rates before the active AGA date
+col|irr_income_new|household_income_irr_nt_nb|IRR from household income, new threshold and new boarder rule
+col|irr_income_ot_nb|household_income_irr_ot_nb|IRR from household income, old threshold and new boarder rule
+col|irr_income|household_income_irr_ot_ob|IRR from household income, old threshold and old boarder rule
+col|js_driven|js_irr_sets_estimate|1 when the Jobseeker IRR is higher than the income IRR
+col|irr_calculated_pre_aga_js|estimated_js_irr_before_aga|Estimated IRR from the earlier Jobseeker rate
+col|mftc_topped_nt_nb|mftc_top_up_applied_nt_nb|1 when the MFTC top-up raised the NT/NB estimate
+col|earnings|weekly_earnings|Weekly earnings used for the MFTC hours test
+data|det41_irr_reason_all|irr_change_reasons|IRR change reasons for the cases under review
+data|det41_irr_reason_sorted|irr_change_reasons_sorted|The same reasons in date order
+data|irr_reason|latest_irr_change_reason|Latest IRR change reason for each case
+data|member_map|case_participant_lookup|Links people to their cases
+mvar|nap_has_date|nap_date_column_exists|1 when the NAP table has the date column
+mvar|nap_rows|nap_row_count|Number of NAP rows
+col|source|event_source|System the income change came from
+col|sals_chg_date|sals_income_change_date|Date SALS income changed
+col|sa_chg_date|student_allowance_change_date|Date the student allowance changed
+col|chgtp|rate_change_type_code|Why the benefit rate changed, used to recognise the AGA
+data|aga_income_flag|case_aga_income_result|Whether each case's income changes were due only to the AGA
+col|aga_income_flag@4349|income_change_aga_only|Y when every income change since the last IRR change was the AGA
+col|last_income_change_aga|last_income_change_is_aga|Y when the latest income change was the AGA
+col|n_since|changes_since_irr_change|Income changes since the last IRR change
+col|n_non_aga_since|non_aga_since_irr_change|Those changes that were not the AGA
+col|n_non_aga_window|non_aga_changes_in_period|Changes this period that were not the AGA
+data|compare_irr|cases_for_output|Cases to report, with IRR differences
+data|chk_suppressed|suppressed_cases|Cases suppressed, with the reason
+col|irr_difference_new|irr_difference_nt_nb|Estimated NT/NB IRR less the current IRR
+col|irr_difference|irr_difference_ot_ob|Estimated OT/OB IRR less the current IRR
+col|aga_js_flag|js_change_aga_only|Y when only the AGA change to the Jobseeker rate explains the difference
+col|check|validation_check|Always N, kept for the S2P layout
+mvar|n_total|suppressed_count|All suppressed cases
+mvar|n_thr|within_window_count|Cases suppressed because a difference is small
+mvar|n_nt_nb|nt_nb_count|Cases suppressed on the NT/NB difference
+mvar|n_ot_nb|ot_nb_count|Cases suppressed on the OT/NB difference
+mvar|n_ot_ob|ot_ob_count|Cases suppressed on the OT/OB difference
+mvar|n_old_only|old_threshold_only_count|Cases suppressed only by an old threshold estimate
+mvar|n_supp_aga|aga_suppressed_count|Cases held back because only the AGA changed
+data|column_spec|output_columns|Columns of the main output
+data|column_spec_active|active_output_columns|Main output columns used in this run
+data|supp_column_spec|suppressed_file_columns|Columns of the suppressed-records file
+data|supp_column_spec_active|active_suppressed_file_columns|Suppressed-records columns used in this run
+data|s2p_name_check|invalid_s2p_titles|Column titles that break the S2P naming rule
+parm|cols_mvar|columns_out|Macro variable that receives the column list
+parm|labels_mvar|titles_out|Macro variable that receives the title list
+mvar|s2p_name_errors|invalid_new_title_count|New titles that break the rule
+mvar|s2p_name_existing|invalid_existing_title_count|Existing titles that break the rule, which are accepted
+macro|log_s2p_name_check|log_s2p_title_check|Logs titles that break the S2P naming rule
+macro|stop_on_name_errors|stop_on_invalid_new_titles|Stops the run if a new title breaks the rule
+col|n_existing|existing_title_count|Existing titles logged so far
+mvar|final_var_list|output_column_list|Main output columns, in order
+mvar|label_list|output_title_list|Main output titles
+mvar|supp_var_list|suppressed_column_list|Suppressed-records columns, in order
+mvar|supp_label_list|suppressed_title_list|Suppressed-records titles
+mvar|n_all|history_row_count|Rows written to the history table
+mvar|n_s2p|s2p_row_count|Rows sent to S2P
+mvar|n_held|held_back_row_count|Rows held back from S2P
+macro|daily_update|update_daily_history|Replaces the current period in the history table
+data|income_d6_asset_all|cms_asset_evidence|CMS asset evidence in force (name built by the macro)
+data|income_d6_asset_summed|cms_asset_weekly|CMS asset evidence added up for each participant
+data|exclusions_d6_asset|cms_asset_changes|CMS asset evidence whose amount changed this period
+col|d6|in_cms_asset|1 when the row comes from CMS asset evidence
+data|income_d15_other_income_all|cms_other_income_evidence|CMS other income evidence in force (name built by the macro)
+data|income_d15_other_income_summed|cms_other_income_weekly|CMS other income evidence added up for each participant
+data|exclusions_d15_other_income|cms_other_income_changes|CMS other income evidence whose amount changed this period
+col|d15|in_cms_other_income|1 when the row comes from CMS other income evidence
+data|income_d37_wages_salary_all|cms_wages_salary_evidence|CMS wages and salary evidence in force (name built by the macro)
+data|income_d37_wages_salary_summed|cms_wages_salary_weekly|CMS wages and salary evidence added up for each participant
+data|exclusions_d37_wages_salary|cms_wages_salary_changes|CMS wages and salary evidence whose amount changed this period
+col|d37|in_cms_wages_salary|1 when the row comes from CMS wages and salary evidence
+data|income_d38_ftc_all|cms_ftc_evidence|CMS FTC evidence in force (name built by the macro)
+data|income_d38_ftc_last|cms_ftc_latest|Latest CMS FTC evidence for each participant
+data|exclusions_d38_ftc|cms_ftc_changes|CMS FTC evidence whose amount changed this period
+col|d38|in_cms_ftc|1 when the row comes from CMS FTC evidence
+data|income_d39_mftc_all|cms_mftc_evidence|CMS MFTC evidence in force (name built by the macro)
+data|income_d39_mftc_last|cms_mftc_latest|Latest CMS MFTC evidence for each participant
+data|exclusions_d39_mftc|cms_mftc_changes|CMS MFTC evidence whose amount changed this period
+col|d39|in_cms_mftc|1 when the row comes from CMS MFTC evidence
+col|in_brd|in_cms_board|1 when the row comes from CMS board evidence
+col|in_rnt|in_cms_rental|1 when the row comes from CMS rental evidence
