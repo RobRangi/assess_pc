@@ -28,7 +28,7 @@ const only = {
   signatory: [1515, 1520], freq: range(1961, 1969), incm: [1577, 1613, 1876, 2813, 4183],
   srte: [2202, 2219, 2225, 2237, 4182], ssup: [2827, 2832], warrants: [1773, 1781, 1840],
   entitlement: [2055, 2062, 2072], exceptions: [2068, 4420], date: [1924],
-  income: [2002, 2004, 2006, 2045, 2048, 2052, 3819], order: [2159, 2167, 2176],
+  income: [2002, 2004, 2006, 2045, 2048, 2052, 3819, 3975, 3977, 3979], order: [2159, 2167, 2176],
   temp: [2154, 2156, 2801], all: [2307, 2353], change: [2611, 2616, 2618, 2625, 4187, 4188],
   cirp: [2865, 3569, 3654, 3678, 3763, 3772], boarders: [3222, 3233, 3248],
   count: [3247, 3252, 3256, 3261], board: [3819, 3976, 3978, 3980],
@@ -57,7 +57,7 @@ function newName(word, n, before, after, inString) {
   if (amp) return k.parm || k.mvar || null;
   if (inString && !old.includes('_')) return null;
   if (only[old] && !only[old].includes(n)) return null;
-  if (old === 'income') return n === 3819 ? k.parm : k.col;
+  if (old === 'income') return n >= 3819 ? k.parm : k.col;
   if (old === 'full' || old === 'calculated') return after[0] === '[' ? k.array : null;
   if (old === 'amnt') return after[0] === '{' ? k.array : k.col;
   if (old === 'primary_swn') return (n === 1520 && /^\)/.test(after)) || /^\.\)/.test(after) ? k.fmt : null;
@@ -70,6 +70,7 @@ function newName(word, n, before, after, inString) {
   return Object.values(k)[0];
 }
 
+// The exception call builds income_exceptions from its suffix.
 // CMS macro: dataset names built from the short name.
 const templates = [
   [/income_&short\._all/g, '&evidence_name._evidence'], [/income_&short\._summed/g, '&evidence_name._weekly'],
@@ -78,7 +79,7 @@ const templates = [
   [/exc_check_&short\./g, '&evidence_name._amount_check'],
   [/&&short_name_table&/g, '&&evidence_name&'], [/&&income_variable&/g, '&&amount_column&'],
   [/&&freq_variable&/g, '&&frequency_column&'], [/&&table&/g, '&&evidence_table&'],
-  [/= D6_ASSET;/, '= CMS_ASSET;'], [/= D15_OTHER_INCOME;/, '= CMS_OTHER_INCOME;'],
+  [/^(\s+dataout=)excep,/, '$1exceptions,'], [/= D6_ASSET;/, '= CMS_ASSET;'], [/= D15_OTHER_INCOME;/, '= CMS_OTHER_INCOME;'],
   [/= D37_WAGES_SALARY;/, '= CMS_WAGES_SALARY;'], [/= D38_FTC;/, '= CMS_FTC;'], [/= D39_MFTC;/, '= CMS_MFTC;'],
 ];
 
@@ -143,7 +144,7 @@ function renameComment(line, n) {
     return w === w.toUpperCase() ? nw.toUpperCase() : nw;
   });
   const whole = commentWords[n]?.['='];
-  if (whole) t = /^\s*%?\*\s*/.exec(line)[0] + whole + ' ;';
+  if (whole) t = /^\s*%?\*+\s*/.exec(line)[0] + whole.trimStart() + ' ' + /\**;$/.exec(line.trimEnd())[0];
   if (t === before) return [line];
   const m = /^(\s*)(%?\*+)(\s*)(.*?)\s*(\**;)$/.exec(t);
   if (!m) return [t];
@@ -177,31 +178,63 @@ function renameCode(line, n) {
   return out;
 }
 
-function wrap(line) {
-  if (line.length <= 88 || /^\d+\|/.test(line) || /%put/.test(line)
-    || (line.match(/['"]/g) || []).length % 2) return [line];
-  const ind = /^\s*/.exec(line)[0], out = [];
+// Splits a long code line. hang is the indent for the lines it continues on.
+function wrap(line, hang) {
+  const out = [];
   let cur = line;
   while (cur.length > 88) {
     // Prefer to break before a clause, then after a comma, then between names.
-    let cut = -1, best = -1, depth = 0;
-    for (let i = ind.length + 1, q = null; i < 88; i++) {
+    // Break at an arithmetic operator only when nothing else fits.
+    const first = /^\s*/.exec(cur)[0].length;
+    let cut = -1, best = -1, depth = 0, q = null;
+    for (let i = first + 1; i <= 88; i++) {
       if (q) { if (cur[i] === q) q = null; continue; }
       if (cur[i] === "'" || cur[i] === '"') { q = cur[i]; continue; }
       if (cur[i] === '(') depth++; else if (cur[i] === ')') depth--;
       if (cur[i] !== ' ') continue;
       const prev = cur.slice(0, i), next = cur.slice(i + 1);
-      if (/(=|<|>|[-+*\/]|\b(le|ge|lt|gt|eq|ne|in|not|and|or|then|else|if|when|by|data|set))$/i.test(prev)
-        || /^(=|<|>|[-+*\/]|(le|ge|lt|gt|eq|ne|in)\b)/i.test(next)) continue;
-      const score = i < 45 ? 0 : /^(and|or|then|where=|keep=|rename=|out=)/i.test(next) ? 30 - 5 * Math.max(depth, 0)
+      let score;
+      if (/(=|<|>|\b(le|ge|lt|gt|eq|ne|in|not|and|or|then|else|if|when|by|data|set))$/i.test(prev)
+        || /^(=|<|>|(le|ge|lt|gt|eq|ne|in)\b)/i.test(next)) continue;
+      if (/[-+/]$/.test(prev) || /^\*/.test(next)) continue;
+      if (/\*$/.test(prev) || /^[-+/]/.test(next)) score = 0;
+      else score = i < 45 ? 1 : /^(and|or|then|where=|keep=|rename=|out=)/i.test(next) ? 30 - 5 * Math.max(depth, 0)
         : /,$/.test(prev) ? 12 - Math.max(depth, 0) : 5;
       if (score >= best) { best = score; cut = i; }
     }
-    if (cut <= ind.length + 8) break;
+    if (cut <= first) break;
     out.push(cur.slice(0, cut));
-    cur = ind + '    ' + cur.slice(cut + 1);
+    cur = hang + cur.slice(cut + 1);
   }
-  out.push(cur);
+  return [...out, cur];
+}
+const canWrap = l => !/^\d+\||%put/.test(l) && !((l.match(/['"]/g) || []).length % 2);
+const isNote = l => l === undefined || /^\s*(%?\*|$)/.test(l);
+const nameList = l => /^\s*[\w]+([ ,]+\w+)*[),;]*$/.test(l);
+
+// Wraps code. Text left over from a list of names flows into the next line of that list.
+function layout(all) {
+  const out = [];
+  for (let i = 0; i < all.length; i++) {
+    const line = all[i];
+    if (isNote(line) || line.length <= 88 || !canWrap(line)) { out.push(line); continue; }
+    const own = /^\s*/.exec(line)[0];
+    const prev = out.length && !isNote(out.at(-1)) ? out.at(-1) : ';';
+    const next = all[i + 1];
+    const open = !/;$/.test(line) && !isNote(next);
+    const after = open ? /^\s*/.exec(next)[0] : '';
+    const hang = after.length > own.length ? after
+      : /(;|\bdo;?|then|else)$/.test(prev.trimEnd()) ? own + '    ' : own;
+    const parts = wrap(line, hang);
+    const rest = parts.at(-1);
+    if (parts.length > 1 && open && nameList(rest) && !/[);]$/.test(rest) && nameList(next)) {
+      out.push(...parts.slice(0, -1));
+      all[i + 1] = hang + rest.trim() + ' ' + next.trim();
+      // keep the joined line even when it is short
+      continue;
+    }
+    out.push(...parts);
+  }
   return out;
 }
 
@@ -230,10 +263,11 @@ src.forEach((line, idx) => {
       if (t.split(find).length !== 2) throw new Error(`edit on line ${n} does not fit: ${t}`);
       t = t.replace(find, () => rep);
     }
-    for (const l of t.split('\n')) out.push(...wrap(l));
+    out.push(...t.split('\n'));
   }
   if (commentAfter.has(n)) out.push(...commentAfter.get(n));
 });
-fs.writeFileSync(base + '11.sas', out.join('\r\n'));
-console.log(`v10 ${src.length} lines, v11 ${out.length} lines; mapped ${mainMap.length} main and ${suppMap.length} suppressed columns`);
-console.log('longest code line: ' + Math.max(...out.filter(l => !/^\s*%?\*|^\d+\|/.test(l)).map(l => l.length)));
+const final = [...out.slice(0, 260), ...layout(out.slice(260))];
+fs.writeFileSync(base + '11.sas', final.join('\r\n'));
+console.log(`v10 ${src.length} lines, v11 ${final.length} lines; mapped ${mainMap.length} main and ${suppMap.length} suppressed columns`);
+console.log('longest code line: ' + Math.max(...final.filter(l => !/^\s*%?\*|^\d+\|/.test(l)).map(l => l.length)));

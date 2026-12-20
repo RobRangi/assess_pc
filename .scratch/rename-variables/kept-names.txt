@@ -1,0 +1,65 @@
+# Old names that v11 keeps on purpose. Every line was read by eye against v10.
+# check-v11.mjs fails on any other old name left in v11.
+# name|v10 lines|reason
+
+table|300 4976|Wording of a log message, label or email subject
+check|412 491 726 788 816|Wording of a log message, label or email subject
+srte|453|Wording of a log message, label or email subject
+chgtp|453|Wording of a log message, label or email subject
+all|495 792|Wording of a log message, label or email subject
+date|629 685 4159|Wording of a log message, label or email subject
+source|726|Wording of a log message, label or email subject
+srtet|788 816|Wording of a log message, label or email subject
+output|4804 4821|Wording of a log message, label or email subject
+js|1079 1080 4047|Wording of a log message, label or email subject
+income|4951|Wording of a log message, label or email subject
+
+table|1233 1384 1635 1737 1802 2043 2089 2470 3354 3870 4319|SAS keyword or function
+input|313 547 2020 2023 2025 3344 3423 3935 3936 4445 4592 4707|SAS keyword or function
+count|777 3873 4154 4542|SAS keyword or function
+out|836 936 995 1110 1131 1151 1163 1213 1563 1672 1827 1877 1882 2166 2281 2420 2827 3214 3471 3662 4091 4117|SAS keyword or function
+order|857 1245 1394 1746 1808 2059 2475 3653 4332 4691|SAS keyword or function
+output|1034 1060 1065 1328 1445 1452 1509 1510 1548 1552 1620 1626 1762 1842 1976 2008 2072 2219 2222 2256 2281 2387 2388 2389 2406 2434 2454 2623 2626 2737 2739 2755 2757 3034 3051 3162 3163 3164 3265 3662 4381 4475 4515 4524 4667 4668 4669 4847 4850|SAS keyword or function
+calculated|3878|SAS keyword or function
+
+srte|2204|Source table or column name, used where the source is read
+srtet|994 1540|Source table or column name, used where the source is read
+fsrtt|936|Source table or column name, used where the source is read
+srtecde|995 997|Source table or column name, used where the source is read
+reffecdt|995 996 997|Source table or column name, used where the source is read
+ratepw|995|Source table or column name, used where the source is read
+ratedec2|995|Source table or column name, used where the source is read
+abrate|995|Source table or column name, used where the source is read
+serv|1153 1165 1538 1539 1545 1611 1612 1876 1878 1902 2203 2206 2813 2828 2867|Source table or column name, used where the source is read
+srvst|1153 1165 1538 1539 1544 1550 2146 2149 2203 2825 2867 2869|Source table or column name, used where the source is read
+pnswn|1153 1165 1573|Source table or column name, used where the source is read
+nsrt|1538 1540 1550|Source table or column name, used where the source is read
+sben|1539|Source table or column name, used where the source is read
+rsncd|1539 1550 2203|Source table or column name, used where the source is read
+freq|1541 1927|Source table or column name, used where the source is read
+clint|1574|Source table or column name, used where the source is read
+incm|1578|Source table or column name, used where the source is read
+effdt|1615 1878 2147 2203 2211 2213 2218 2221 2815 4183|Source table or column name, used where the source is read
+wami|1671|Source table or column name, used where the source is read
+inpdt|1672 1673 2203 2212 2214 2219 2221|Source table or column name, used where the source is read
+inptime|1672 1673 2203|Source table or column name, used where the source is read
+sanctcd|1672|Source table or column name, used where the source is read
+recompdt|1672|Source table or column name, used where the source is read
+sanctdt|1672|Source table or column name, used where the source is read
+sanctpct|1672|Source table or column name, used where the source is read
+sanctamt|1672|Source table or column name, used where the source is read
+incst|1876 2814 4183|Source table or column name, used where the source is read
+incms|1881|Source table or column name, used where the source is read
+incno|1883 1908 1920|Source table or column name, used where the source is read
+amnt|1928|Source table or column name, used where the source is read
+swn2|2146 2148 2155 2156|Source table or column name, used where the source is read
+income|2146 2180|Source table or column name, used where the source is read
+ssup|2823 2866|Source table or column name, used where the source is read
+chgdt|2867|Source table or column name, used where the source is read
+
+primary_swn|1151 1163 1187 1188 1189 1190 1496 1502 1507 1509 1520 1524 1526 3653 3678 4407|The output column primary_swn; only the format was renamed
+
+weeklyincome_summed|3587|Column made by the CMS macro from a source column; renamed on this read
+assetsvalue_summed|3588|Column made by the CMS macro from a source column; renamed on this read
+otherincome_summed|3590|Column made by the CMS macro from a source column; renamed on this read
+wagesorsalary_summed|3592|Column made by the CMS macro from a source column; renamed on this read

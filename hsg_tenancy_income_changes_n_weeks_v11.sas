@@ -762,7 +762,8 @@ run;
 
     %do i = 1 %to &tax_band_count.;
         if untaxed_amount > &&tax_band_floor_&i. then do;
-            net_amount = net_amount + (1 - &&tax_band_rate_&i.) * (untaxed_amount - &&tax_band_floor_&i.);
+            net_amount = net_amount + (1 - &&tax_band_rate_&i.) * (untaxed_amount
+                - &&tax_band_floor_&i.);
             untaxed_amount = &&tax_band_floor_&i.;
         end;
     %end;
@@ -822,7 +823,7 @@ run;
 
     %if %sysevalf(&sole_tenant_old_threshold. >= &sole_tenant_new_threshold.)
         or %sysevalf(&other_tenant_old_threshold. >= &other_tenant_new_threshold.)
-            %then %do;
+        %then %do;
         %put ERROR: [assert_old_threshold_below_new] Pre-AGA threshold is not lower;
         %put ERROR- [assert_old_threshold_below_new] than the current one.;
         %put ERROR- [assert_old_threshold_below_new] sole &sole_tenant_old_threshold. vs &sole_tenant_new_threshold.,;
@@ -920,21 +921,21 @@ run;
 
 *-----------------------------------------------------------------------------;
 * Derive weekly net pay for minimum wage earners.                             ;
-*   - MIN_WAGE_NET_PAY_20_HOURS: net pay for 20 hours.                        ;
-*   - MIN_WAGE_NET_PAY_30_HOURS: net pay for 30 hours.                        ;
+*   - MINIMUM_WAGE_NET_PAY_20_HOURS: net pay for 20 hours.                    ;
+*   - MINIMUM_WAGE_NET_PAY_30_HOURS: net pay for 30 hours.                    ;
 *-----------------------------------------------------------------------------;
 
 data _null_;
-    min_wage_net_pay_20_hours = net_weekly_pay(20 * &minimum_wage.);
-    min_wage_net_pay_30_hours = net_weekly_pay(30 * &minimum_wage.);
+    minimum_wage_net_pay_20_hours = net_weekly_pay(20 * &minimum_wage.);
+    minimum_wage_net_pay_30_hours = net_weekly_pay(30 * &minimum_wage.);
 
-    call symputx('min_wage_net_pay_20_hours', put(min_wage_net_pay_20_hours, 10.2),
-        'G');
-    call symputx('min_wage_net_pay_30_hours', put(min_wage_net_pay_30_hours, 10.2),
-        'G');
+    call symputx('minimum_wage_net_pay_20_hours',
+        put(minimum_wage_net_pay_20_hours, 10.2), 'G');
+    call symputx('minimum_wage_net_pay_30_hours',
+        put(minimum_wage_net_pay_30_hours, 10.2), 'G');
 run;
 
-%put NOTE: &=min_wage_net_pay_20_hours &=min_wage_net_pay_30_hours;
+%put NOTE: &=minimum_wage_net_pay_20_hours &=minimum_wage_net_pay_30_hours;
 
 ************************************************************************************;
 **** SECTION 2(B): FAMILY TAX CREDIT (FTC) RATE PARAMETERS                      ****;
@@ -987,7 +988,7 @@ run;
 
 %assert_numeric_parameters(
     ftc_first_child_rate ftc_other_child_rate ftc_first_child_rate_before_aga
-        ftc_other_child_rate_before_aga
+    ftc_other_child_rate_before_aga
 );
 
 %put NOTE: Current FTC First Child Rate (0-15)=&ftc_first_child_rate.;
@@ -1037,7 +1038,7 @@ run;
 *-----------------------------------------------------------------------------;
 
 data latest_benefit_rates (keep=benefit_rate_code rate_effective_date weekly_rate
-    rate_description threshold_amount)
+     rate_description threshold_amount)
      js_rate_format_data (keep=fmtname type start label)
      js_rate_before_aga_format_data (keep=fmtname type start label);
     set benefit_rate_history;
@@ -1338,7 +1339,8 @@ data child_custody_scenario;
 
         custody_variation_count = custody_variation_count
                                 + (custody_type ne first_child_custody_type);
-        day_variation_count = day_variation_count + (weekly_days_in_care ne first_child_weekly_days);
+        day_variation_count = day_variation_count
+            + (weekly_days_in_care ne first_child_weekly_days);
     end;
 
     has_mixed_custody = ifc(custody_variation_count > 0, 'Y', 'N');
@@ -1408,10 +1410,13 @@ data child_ftc_rates (drop=i);
     do i = 1 to 2;
         select (ftc_custody_scenario);
             when (1, 2) child_adjusted_rates[i] = child_full_rates[i];
-            when (3) child_adjusted_rates[i] = (child_full_rates[i] / 7) * weekly_days_in_care;
+            when (3)
+                child_adjusted_rates[i] = (child_full_rates[i] / 7) *
+                weekly_days_in_care;
             when (4) do;
                 if custody_type = 'shared' then
-                    child_adjusted_rates[i] = (child_full_rates[i] / 7) * weekly_days_in_care;
+                    child_adjusted_rates[i] = (child_full_rates[i] / 7) *
+                        weekly_days_in_care;
                 else if custody_type = 'full' then
                     child_adjusted_rates[i] = child_full_rates[i];
             end;
@@ -1706,7 +1711,7 @@ data benefits_with_obligations;
     set active_benefits;
     where service_code not in ('180' '181' '839')
       and (benefit_status_code = '3' or (benefit_status_code = '4'
-          and benefit_reason_code = '071'));
+      and benefit_reason_code = '071'));
 
     if service_code = '603' and additional_service_data in ('YP' 'YPP') then
         service_code = additional_service_data;
@@ -1725,9 +1730,9 @@ run;
 *-----------------------------------------------------------------------------;
 
 proc sort data=swffull.wami (where=(%extswf(&mart_extract_date.)
-    and put(swn, obligation_benefit_swn.) = 'Y'))
-          out=sanction_history (keep=swn inpdt inptime sanctcd recompdt sanctdt
-              sanctpct sanctamt
+          and put(swn, obligation_benefit_swn.) = 'Y'))
+          out=sanction_history (keep=swn inpdt inptime sanctcd recompdt sanctdt sanctpct
+                                sanctamt
                                 rename=(inpdt=input_date inptime=input_time
                                         sanctcd=sanction_code
                                         recompdt=recompliance_date
@@ -1940,7 +1945,7 @@ run;
 *-----------------------------------------------------------------------------;
 
 proc sort data=swiftt_income_declarations (where=(serv not in ('040' '340' '044' '344')
-    and incst in ('1')))
+          and incst in ('1')))
           out=current_income_declarations;
     by swn serv effdt filedate;
 run;
@@ -2033,7 +2038,7 @@ run;
         end;
 
         if is_latest_declaration = 'y' and income_record_number > 0
-            and income_amount > 0 and income_status_code = '1'
+           and income_amount > 0 and income_status_code = '1'
            and income_code in (&income_codes.) then do;
             if income_frequency_code = "9" then weekly_income = income_amount / 52;
             else if income_frequency_code = "8"
@@ -2069,7 +2074,7 @@ run;
 *-----------------------------------------------------------------------------;
 
 %derive_weekly_income(benefit_data=active_benefits_with_client,
-            output_suffix=excep,
+            output_suffix=exceptions,
             income_codes='01' '02' '03' '04' '05' '07' '08' '13' '14' '15'
                        '16' '18' '24' '25' '27');
 
@@ -2128,12 +2133,12 @@ proc sql;
                case
                    when e.child_care_exemption = ' ' and e.slp_exemption_text = ' ' then
                        case when i.total_weekly_income le &income_limit_no_exemption.
-                           then 'under'
+                            then 'under'
                             else 'over'
                        end
                    else
                        case when i.total_weekly_income le &income_limit_with_exemption.
-                           then 'under'
+                            then 'under'
                             else 'over'
                        end
                end as income_limit_result length=5
@@ -2208,7 +2213,7 @@ data payable_benefit_rates;
     if both_partners_signed = 'Y'
        and put(benefit_rate_code, married_rate_code.) = 'Y'
        and put(benefit_rate_code, half_married_rate_code.) ne 'Y'
-           then weekly_rate = weekly_rate / 2;
+       then weekly_rate = weekly_rate / 2;
 run;
 
 %use_fmt(payable_benefit_rates, swn, full_rate_client_swn);
@@ -2237,7 +2242,7 @@ data ccs_records (rename=(swn2=second_swn srvst=benefit_status_code
       and srvst in ('3' '4' '5')
       and statsind in ('C')
       and (%extswf(&mart_extract_date.)
-          or "&report_period_start."d le datepart(repdate));
+      or "&report_period_start."d le datepart(repdate));
 
     if put(swn, assessed_swn.) ne 'Y' then do;
         swap_swn = swn;
@@ -2406,7 +2411,7 @@ run;
 data taxed_income_items (drop=income_tax_rate);
     set income_benefit (keep=swn aport weekly_income income_code dist service_code
                              additional_service_data payable_rate_code qlfyind
-                                 income_amount);
+                             income_amount);
     length income_tax_rate 8;
 
     if income_code = '12' then weekly_income = income_amount;
@@ -2434,10 +2439,9 @@ run;
 *-----------------------------------------------------------------------------;
 
 data swiftt_income_by_type (keep=swn swiftt_earnings swiftt_superannuation
-    swiftt_other_income
-                    swiftt_acc swiftt_overseas_pension swiftt_child_support_regular
-                    swiftt_child_support_private swiftt_child_support_partner
-                        swiftt_rental_income
+                    swiftt_other_income swiftt_acc swiftt_overseas_pension
+                    swiftt_child_support_regular swiftt_child_support_private
+                    swiftt_child_support_partner swiftt_rental_income
                     swiftt_income_without_rental swiftt_income_with_rental)
      swiftt_interest_totals (keep=swn swiftt_interest)
      swiftt_dividend_totals (keep=swn swiftt_dividends)
@@ -2445,8 +2449,7 @@ data swiftt_income_by_type (keep=swn swiftt_earnings swiftt_superannuation
     length swiftt_earnings swiftt_interest swiftt_dividends swiftt_superannuation
            swiftt_other_income swiftt_acc swiftt_cash_assets swiftt_overseas_pension
            swiftt_child_support_regular swiftt_child_support_private
-               swiftt_child_support_partner
-           swiftt_rental_income 8;
+           swiftt_child_support_partner swiftt_rental_income 8;
 
     has_counted_income = 0;
     has_interest = 0;
@@ -2483,14 +2486,11 @@ data swiftt_income_by_type (keep=swn swiftt_earnings swiftt_superannuation
             end;
             when ('13') swiftt_overseas_pension = sum(swiftt_overseas_pension,
                 net_weekly_income);
-            when ('16')
-                swiftt_child_support_regular = sum(swiftt_child_support_regular,
+            when ('16') swiftt_child_support_regular = sum(swiftt_child_support_regular,
                 net_weekly_income);
-            when ('18')
-                swiftt_child_support_private = sum(swiftt_child_support_private,
+            when ('18') swiftt_child_support_private = sum(swiftt_child_support_private,
                 net_weekly_income);
-            when ('24')
-                swiftt_child_support_partner = sum(swiftt_child_support_partner,
+            when ('24') swiftt_child_support_partner = sum(swiftt_child_support_partner,
                 net_weekly_income);
             when ('27') swiftt_rental_income = sum(swiftt_rental_income,
                 net_weekly_income);
@@ -2513,11 +2513,10 @@ data swiftt_income_by_type (keep=swn swiftt_earnings swiftt_superannuation
         if put(swn, nonstandard_rate_swn.) = 'Y' then swiftt_other_income = 0;
 
         swiftt_income_without_rental = sum(swiftt_earnings, swiftt_superannuation,
-            swiftt_other_income,
-                              swiftt_acc, swiftt_overseas_pension,
-                                  swiftt_child_support_regular,
+                              swiftt_other_income, swiftt_acc, swiftt_overseas_pension,
+                              swiftt_child_support_regular,
                               swiftt_child_support_private,
-                                  swiftt_child_support_partner);
+                              swiftt_child_support_partner);
 
         swiftt_income_with_rental = sum(swiftt_income_without_rental,
             swiftt_rental_income);
@@ -2559,7 +2558,7 @@ run;
 *-----------------------------------------------------------------------------;
 
 data tenti_board_rent_totals (keep=client_swn swiftt_board_rent
-    swiftt_board_rent_62_percent
+                     swiftt_board_rent_62_percent
                      rename=(client_swn=swn));
     set latest_tenti_board_rent;
     by client_swn;
@@ -2689,7 +2688,7 @@ data sals_income (keep=filedate repdate change_date swn income_provider income_1
          keep=filedate repdate prsn_swn income_provider income_1 income_2
               start_date end_date
          rename=(prsn_swn=swn start_date=income_start_datetime
-             end_date=income_end_datetime));
+         end_date=income_end_datetime));
     format income_start_date income_end_date change_date date9.;
     label employment_income = 'SALS Employment Income (Gross)';
 
@@ -2769,8 +2768,8 @@ run;
 
 data sals_assessment_periods (keep=swn appl_seq assessment_date assessment_datetime
                                    assessment_period_start_date
-                                       assessment_period_end_date status
-                                   quote_gross_rate quote_net_rate);
+                                   assessment_period_end_date status quote_gross_rate
+                                   quote_net_rate);
     set salsfull.assessment_periods
         (where=(%extsals(&mart_extract_date.) and put(swn, assessed_swn.) = "Y")
          keep=filedate repdate assm_appl_prsn_swn assm_appl_seq
@@ -2778,7 +2777,7 @@ data sals_assessment_periods (keep=swn appl_seq assessment_date assessment_datet
               start_date end_date
          rename=(assm_appl_prsn_swn=swn assm_appl_seq=appl_seq
                  assm_assessment_date=assessment_datetime
-                     start_date=assessment_start_datetime
+                 start_date=assessment_start_datetime
                  end_date=assessment_end_datetime));
     format assessment_period_start_date assessment_period_end_date assessment_date
         date9.;
@@ -2899,8 +2898,8 @@ data sals_income_and_allowance;
 
     if in_target;
 
-    has_current_sals_application = ifc(put(swn, sals_current_applicant_swn.) = 'Y',
-        'Y', 'N');
+    has_current_sals_application = ifc(put(swn, sals_current_applicant_swn.) = 'Y', 'Y',
+        'N');
     sals_student_allowance = &allowance_rate_column.;
 
     if has_current_sals_application ne 'Y' then do;
@@ -2928,7 +2927,7 @@ data ccs_changes (keep=swn second_swn benefit_status_code maints filedate repdat
     effective_from_date statsind swap_swn);
     set ccs_records;
     where (%extswf(&mart_extract_date.)
-        and effective_from_date ge "&report_period_start."d)
+       and effective_from_date ge "&report_period_start."d)
        or "&report_period_start."d le datepart(repdate);
 run;
 
@@ -3010,29 +3009,28 @@ run;
 ************************************************************************************;
 **** SECTION 6(A): EXTRACT INCOME FROM CMS EVIDENCE DET TABLES                  ****;
 **** - Reads five CMS evidence tables for cohort participants                   ****;
-**** - INCOME_DET_ALL: active evidence, also used for AGA history               ****;
+**** - CMS_name_EVIDENCE: active evidence, also used for AGA history            ****;
 **** - Keeps the latest piece per succession, current at period end             ****;
 **** - Asset, other income, wages: weekly totals per participant                ****;
 **** - FTC and MFTC: latest piece per participant                               ****;
-**** - EXCLUSIONS_DET: participants whose income amount changed recently        ****;
+**** - CMS_name_CHANGES: participants whose income amount changed recently      ****;
 ************************************************************************************;
 
 *-----------------------------------------------------------------------------;
 * MACRO EXTRACT_CMS_EVIDENCE                                                  ;
 *   - Loops over DET6, DET15, DET37, DET38 and DET39 tables.                  ;
-*   - DET is the short table name, for example D6_ASSET.                      ;
-*   - INCOME_DET_ALL: evidence active at the view date.                       ;
+*   - The name part is the short table name, for example CMS_ASSET.           ;
+*   - CMS_name_EVIDENCE: evidence active at the view date.                    ;
 *   - CMS_name_WEEKLY: weekly totals for D6, D15 and D37.                     ;
 *   - CMS_name_LATEST: latest piece for D38 and D39.                          ;
-*   - EXCLUSIONS_DET: income amount changed since period start.               ;
+*   - CMS_name_CHANGES: income amount changed since period start.             ;
 *   - Each source table is read twice per run.                                ;
 *   - No parameters. Replaces several WORK datasets per table.                ;
 *-----------------------------------------------------------------------------;
 
 %macro extract_cms_evidence;
     %local evidence_table1 evidence_table2 evidence_table3 evidence_table4
-        evidence_table5
-           evidence_name1 evidence_name2 evidence_name3
+           evidence_table5 evidence_name1 evidence_name2 evidence_name3
            evidence_name4 evidence_name5
            amount_column1 amount_column2 amount_column3
            amount_column4 amount_column5 asset_value_column
@@ -3135,7 +3133,7 @@ run;
             data &evidence_name._weekly;
                 retain &amount_column._summed
                        %if &evidence_number. = 1 %then %do; &asset_value_column._summed
-                           %end;
+                       %end;
                        ;
                 set &evidence_name._current;
                 by caseparticipantroleid;
@@ -3209,7 +3207,7 @@ run;
         %*--------------------------------------------------------------------;
         %* Only exclude where the income amount itself changed.               ;
         %*   - A description-only change does not exclude.                    ;
-        %*   - Checks active pieces from INCOME_DET_ALL, already sorted.      ;
+        %*   - Checks active pieces from CMS_name_EVIDENCE, already sorted.   ;
         %*   - Flags any piece differing from the previous one.               ;
         %*--------------------------------------------------------------------;
 
@@ -3320,7 +3318,7 @@ data cms_board_evidence;
       and put(caseid, $reviewed_case_id.) = 'Y'
       and datepart(expiry_datetime) >= "&mart_extract_date."d
       and (coalesce(evidence_effectivefrom,
-          evidence_start_date) >= "&report_period_start."d
+           evidence_start_date) >= "&report_period_start."d
            or datepart(effective_datetime) <= "&mart_extract_date."d);
 
     if evidence_effectivefrom = . then
@@ -3345,7 +3343,7 @@ run;
 *-----------------------------------------------------------------------------;
 
 proc sort data=cms_board_evidence
-    (where=(datepart(effective_datetime) <= "&mart_extract_date."d
+                                    (where=(datepart(effective_datetime) <= "&mart_extract_date."d
                                     and put(caseid, $case_with_board_change.) ne 'Y'))
           out=current_board_evidence;
     by caseid successionid evidence_effectivefrom evidence_start_date;
@@ -3356,11 +3354,10 @@ run;
 *-----------------------------------------------------------------------------;
 
 data current_boarders (drop=evidenceid evidencetype evidence_start_date
-    evidence_end_date
-                    evidenceactivationdate receiveddate evidence_effectivefrom
-                    statuscode correctionsetid participantid effective_datetime
-                    expiry_datetime audit_update_datetime audit_update_id
-                    audit_insert_datetime audit_insert_id);
+                    evidence_end_date evidenceactivationdate receiveddate
+                    evidence_effectivefrom statuscode correctionsetid participantid
+                    effective_datetime expiry_datetime audit_update_datetime
+                    audit_update_id audit_insert_datetime audit_insert_id);
     set current_board_evidence;
     by caseid successionid evidence_effectivefrom evidence_start_date;
 
@@ -3630,7 +3627,7 @@ data irr_amount_exclusions (keep=caseid);
                                                 effective_datetime
                                                 expiry_datetime statuscode);
     where coalesce(evidence_effectivefrom,
-        evidence_start_date) >= "&report_period_start."d
+      evidence_start_date) >= "&report_period_start."d
       and datepart(effective_datetime) le "&mart_extract_date."d
       and datepart(expiry_datetime) >= "&mart_extract_date."d
       and upcase(statuscode) = "EDS1"
@@ -3648,7 +3645,7 @@ data irr_reason_exclusions (keep=caseid);
                                                    effective_datetime
                                                    expiry_datetime statuscode);
     where coalesce(evidence_effectivefrom,
-        evidence_start_date) >= "&report_period_start."d
+      evidence_start_date) >= "&report_period_start."d
       and datepart(effective_datetime) le "&mart_extract_date."d
       and datepart(expiry_datetime) >= "&mart_extract_date."d
       and upcase(statuscode) = "EDS1"
@@ -3695,25 +3692,23 @@ data participant_swiftt_income;
     merge assessed_participants (in=in_participant
                                where=(put(caseid, $case_excluded_by_person.) ne "Y"
                                       and put(caseid,
-                                          $case_excluded_by_participant.) ne "Y"
+                                      $case_excluded_by_participant.) ne "Y"
                                       and put(caseid, $excluded_case_id.) ne "Y"))
           latest_ccs_income (keep=swn ccs_net_income)
           benefit_totals (keep=swn benefit_net_paid swiftt_ftc_paid)
           swiftt_income_by_type (keep=swn swiftt_income_without_rental
-              swiftt_income_with_rental swiftt_earnings
-                         swiftt_superannuation swiftt_other_income swiftt_acc
-                         swiftt_overseas_pension swiftt_child_support_regular
-                             swiftt_child_support_private
+                         swiftt_income_with_rental swiftt_earnings swiftt_superannuation
+                         swiftt_other_income swiftt_acc swiftt_overseas_pension
+                         swiftt_child_support_regular swiftt_child_support_private
                          swiftt_child_support_partner swiftt_rental_income)
           swiftt_interest_totals (keep=swn swiftt_interest)
           swiftt_dividend_totals (keep=swn swiftt_dividends)
           swiftt_asset_totals (keep=swn swiftt_cash_assets)
           sals_income_and_allowance (keep=swn sals_personal_income
-              sals_student_allowance
-                                  has_current_sals_application)
+                                  sals_student_allowance has_current_sals_application)
           cirp_payments (keep=swn cirp_weekly_payment)
           tenti_board_rent_totals (keep=swn swiftt_board_rent
-              swiftt_board_rent_62_percent)
+          swiftt_board_rent_62_percent)
           nap_totals (keep=swn nap_income);
     by swn;
 
@@ -3803,13 +3798,12 @@ run;
 proc summary data=work.participant_income chartype nway;
     class caseid primary_swn primary_swn_type / order=unformatted ascending;
     var ccs_net_income cirp_weekly_payment benefit_net_paid swiftt_ftc_paid
-        swiftt_income_without_rental swiftt_income_with_rental
-        swiftt_earnings swiftt_interest swiftt_dividends swiftt_superannuation
-        swiftt_other_income swiftt_rental_income swiftt_acc swiftt_overseas_pension
+        swiftt_income_without_rental swiftt_income_with_rental swiftt_earnings
+        swiftt_interest swiftt_dividends swiftt_superannuation swiftt_other_income
+        swiftt_rental_income swiftt_acc swiftt_overseas_pension
         swiftt_child_support_regular swiftt_child_support_private
-            swiftt_child_support_partner
-        swiftt_cash_assets sals_personal_income sals_student_allowance
-        cms_asset_weekly_income cms_asset_value cms_other_income
+        swiftt_child_support_partner swiftt_cash_assets sals_personal_income
+        sals_student_allowance cms_asset_weekly_income cms_asset_value cms_other_income
         cms_wages_salary amountofftcreceived minimumftc swiftt_board_rent
         swiftt_board_rent_62_percent nap_income;
     output out=case_income_totals (drop=_:) sum()= / ways inherit;
@@ -3829,19 +3823,16 @@ data household_income (drop=i);
     by caseid;
 
     array income_totals{*} primary_swn ccs_net_income cirp_weekly_payment
-        benefit_net_paid swiftt_ftc_paid
-                          swiftt_income_without_rental swiftt_income_with_rental
-                              swiftt_earnings
-                          swiftt_interest swiftt_dividends swiftt_superannuation
-                          swiftt_other_income swiftt_rental_income swiftt_acc
-                          swiftt_overseas_pension swiftt_child_support_regular
-                              swiftt_child_support_private
+                          benefit_net_paid swiftt_ftc_paid swiftt_income_without_rental
+                          swiftt_income_with_rental swiftt_earnings swiftt_interest
+                          swiftt_dividends swiftt_superannuation swiftt_other_income
+                          swiftt_rental_income swiftt_acc swiftt_overseas_pension
+                          swiftt_child_support_regular swiftt_child_support_private
                           swiftt_child_support_partner swiftt_cash_assets
                           sals_personal_income sals_student_allowance
-                          cms_asset_weekly_income cms_asset_value
-                          cms_other_income cms_wages_salary
-                          amountofftcreceived minimumftc swiftt_board_rent
-                          swiftt_board_rent_62_percent nap_income;
+                          cms_asset_weekly_income cms_asset_value cms_other_income
+                          cms_wages_salary amountofftcreceived minimumftc
+                          swiftt_board_rent swiftt_board_rent_62_percent nap_income;
 
     if in_total;
 
@@ -3903,7 +3894,8 @@ data household_income (drop=i);
         if swiftt_annual_asset_income ne 0 and swiftt_cash_assets ne 0 then do;
             income_per_asset_dollar = swiftt_annual_asset_income / swiftt_cash_assets;
             swiftt_assets_above_threshold = sum(swiftt_cash_assets, -asset_threshold);
-            swiftt_weekly_asset_income = (income_per_asset_dollar * swiftt_assets_above_threshold) / 52;
+            swiftt_weekly_asset_income = (income_per_asset_dollar *
+                swiftt_assets_above_threshold) / 52;
         end;
 
         actual_weekly_asset_income = sum(swiftt_weekly_asset_income,
@@ -3919,10 +3911,10 @@ data household_income (drop=i);
     *-------------------------------------------------------------------------;
 
     household_income_old_boarder = sum(benefit_net_paid, swiftt_income_without_rental,
-        ccs_net_income, cirp_weekly_payment, cms_other_income,
+                     ccs_net_income, cirp_weekly_payment, cms_other_income,
                      cms_wages_salary, cms_board_62_without_top_two,
-                         assessed_asset_income,
-                     sals_personal_income, sals_student_allowance);
+                     assessed_asset_income, sals_personal_income,
+                     sals_student_allowance);
 
     *-------------------------------------------------------------------------;
     * New boarder rule income basket (NT/NB, OT/NB).                          ;
@@ -3930,9 +3922,9 @@ data household_income (drop=i);
     *-------------------------------------------------------------------------;
 
     household_income_new_boarder = sum(benefit_net_paid, swiftt_income_with_rental,
-        ccs_net_income, cirp_weekly_payment,
-                         cms_other_income, cms_wages_salary, assessed_asset_income,
-                         sals_personal_income, sals_student_allowance, nap_income);
+                         ccs_net_income, cirp_weekly_payment, cms_other_income,
+                         cms_wages_salary, assessed_asset_income, sals_personal_income,
+                         sals_student_allowance, nap_income);
 
     *-------------------------------------------------------------------------;
     * Board as the only income counts in full.                                ;
@@ -4060,8 +4052,7 @@ quit;
 *-----------------------------------------------------------------------------;
 
 data case_estimated_irrs (drop=js_rate_25_percent js_rate_25_percent_before_aga
-    missing_js_rate_count
-                                 i weekly_earnings);
+                                 missing_js_rate_count i weekly_earnings);
     length mftc_eligible mftc_top_up_applied_nt_nb 8;
     array estimated_irrs{3} estimated_irr_nt_nb estimated_irr_ot_nb estimated_irr_ot_ob;
     length new_threshold old_threshold js_rate js_rate_before_aga 8;
@@ -4129,7 +4120,7 @@ data case_estimated_irrs (drop=js_rate_25_percent js_rate_25_percent_before_aga
 
     if householdtype in ('HHTYPE3', 'HHTYPE4')
        or (householdtype = 'HHTYPE5' and put(caseid,
-           $case_with_eligible_children.) ne 'Y')
+       $case_with_eligible_children.) ne 'Y')
        then do;
         new_threshold = &sole_tenant_new_threshold.;
         old_threshold = &sole_tenant_old_threshold.;
@@ -4143,13 +4134,16 @@ data case_estimated_irrs (drop=js_rate_25_percent js_rate_25_percent_before_aga
     * Household-income IRR three ways (FR-01).                                ;
     *-------------------------------------------------------------------------;
 
-    %household_income_irr(income=household_income_new_boarder, threshold=new_threshold,
+    %household_income_irr(household_income=household_income_new_boarder,
+            threshold=new_threshold,
             board_rent=assessed_board_rent_62_percent,
-                result=household_income_irr_nt_nb);
-    %household_income_irr(income=household_income_new_boarder, threshold=old_threshold,
+            result=household_income_irr_nt_nb);
+    %household_income_irr(household_income=household_income_new_boarder,
+            threshold=old_threshold,
             board_rent=assessed_board_rent_62_percent,
-                result=household_income_irr_ot_nb);
-    %household_income_irr(income=household_income_old_boarder, threshold=old_threshold,
+            result=household_income_irr_ot_nb);
+    %household_income_irr(household_income=household_income_old_boarder,
+            threshold=old_threshold,
             board_rent=, result=household_income_irr_ot_ob);
 
     *-------------------------------------------------------------------------;
@@ -4207,8 +4201,8 @@ data case_estimated_irrs (drop=js_rate_25_percent js_rate_25_percent_before_aga
                          0.01);
 
         if put(caseid, $couple_case_id.) = 'Y' then
-            mftc_eligible = (weekly_earnings >= &min_wage_net_pay_30_hours.);
-        else mftc_eligible = (weekly_earnings >= &min_wage_net_pay_20_hours.);
+            mftc_eligible = (weekly_earnings >= &minimum_wage_net_pay_30_hours.);
+        else mftc_eligible = (weekly_earnings >= &minimum_wage_net_pay_20_hours.);
     end;
 
     if mftc_eligible then do i = 1 to dim(estimated_irrs);
@@ -4361,7 +4355,7 @@ run;
         set benefit_payment_rates (in=in_srte
             keep=swn effective_from_date rate_change_type_code)
             swiftt_income_declarations (in=in_incm keep=swn effdt incst
-                where=(incst = '1')
+                                     where=(incst = '1')
                                      rename=(effdt=effective_from_date))
             current_ccs_records (in=in_ccs keep=swn effective_from_date)
             tenti_board_rent_history (in=in_tenti keep=client_swn changed_date
@@ -4602,7 +4596,7 @@ data cases_for_output
            irr_difference_ot_ob match_nt_nb match_ot_nb match_ot_ob 8
            suppress_reason $5
            js_change_aga_only IRR_Changes_Due_Solely_to_AGA validation_check
-               aga_income_path
+           aga_income_path
            aga_js_path $1;
     format period_ending_date date9.;
     merge case_estimated_irrs (in=in_calc) latest_irr_change_reason
@@ -4687,7 +4681,7 @@ data cases_for_output
            <= &irr_tolerance_upper. then js_change_aga_only = 'Y';
 
     IRR_Changes_Due_Solely_to_AGA = ifc(income_change_aga_only = 'Y'
-        or js_change_aga_only = 'Y',
+                                        or js_change_aga_only = 'Y',
                                         'Y', 'N');
 
     *-------------------------------------------------------------------------;

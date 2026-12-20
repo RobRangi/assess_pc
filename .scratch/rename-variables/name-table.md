@@ -90,8 +90,8 @@ The macro builds dataset names from a short name for each evidence type. The sho
 | Dataset | `tax_rates_now` | `current_tax_bands` | Code G tax bands in force |  |
 | Function | `tax_m_week` | `net_weekly_pay` | Net weekly pay for a gross weekly amount |  |
 | Macro variable | `tax_rate_s` | `secondary_tax_rate` | Tax code S rate, as a decimal |  |
-| Macro variable | `min_wage_20_net` | `min_wage_net_pay_20_hours` | Net weekly pay for 20 hours at the minimum wage |  |
-| Macro variable | `min_wage_30_net` | `min_wage_net_pay_30_hours` | Net weekly pay for 30 hours at the minimum wage |  |
+| Macro variable | `min_wage_20_net` | `minimum_wage_net_pay_20_hours` | Net weekly pay for 20 hours at the minimum wage |  |
+| Macro variable | `min_wage_30_net` | `minimum_wage_net_pay_30_hours` | Net weekly pay for 30 hours at the minimum wage |  |
 
 ## Section 2(B)
 
